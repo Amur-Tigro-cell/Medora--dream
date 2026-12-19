@@ -1,3 +1,5 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
@@ -6,7 +8,9 @@ import About from './components/About'
 import BloodDonation from './components/BloodDonation'
 import Footer from './components/Footer'
 
-function App() {
+import Register from './pages/Register'
+
+function Home() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -17,6 +21,17 @@ function App() {
       <BloodDonation />
       <Footer />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 

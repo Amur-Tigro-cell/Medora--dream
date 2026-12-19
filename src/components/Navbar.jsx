@@ -9,21 +9,30 @@ function Navbar() {
     { label: 'Services', href: '#services' },
     { label: 'Doctors', href: '#doctors' },
     { label: 'About', href: '#about' },
+    { label: 'Blood Donation', href: '#blood-donation' },
   ]
+
+  const closeMenu = () => {
+    setIsOpen(false)
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100">
       <nav className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
 
         {/* Logo */}
-        <a href="#home" className="flex items-center gap-2">
+        <a
+          href="#home"
+          onClick={closeMenu}
+          className="flex items-center gap-2"
+        >
           <HeartPulse size={30} className="text-teal-700" />
           <span className="text-2xl font-bold text-slate-900">
             Medora
           </span>
         </a>
 
-        {/* Desktop navigation */}
+        {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
@@ -36,19 +45,28 @@ function Navbar() {
           ))}
         </div>
 
-        {/* Desktop actions */}
+        {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-4">
-          <button className="text-sm font-semibold text-slate-700 hover:text-teal-700">
+          <button
+            type="button"
+            className="text-sm font-semibold text-slate-700 hover:text-teal-700"
+            onClick={() => alert('বাংলা ভাষা শিগগিরই যুক্ত করা হবে।')}
+          >
             বাংলা
           </button>
 
-          <button className="bg-teal-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-teal-800 transition">
+          <button
+            type="button"
+            onClick={() => alert('Patient Login and Registration will be added soon.')}
+            className="bg-teal-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-teal-800 transition"
+          >
             Get Started
           </button>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile Menu Button */}
         <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="md:hidden text-slate-700"
           aria-label="Toggle navigation"
@@ -58,21 +76,29 @@ function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile navigation */}
+      {/* Mobile Navigation */}
       {isOpen && (
         <div className="md:hidden px-6 pb-5 border-t border-slate-100">
+
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              onClick={() => setIsOpen(false)}
-              className="block py-3 text-slate-700 font-medium"
+              onClick={closeMenu}
+              className="block py-3 text-slate-700 font-medium hover:text-teal-700"
             >
               {link.label}
             </a>
           ))}
 
-          <button className="w-full mt-3 bg-teal-700 text-white py-3 rounded-lg font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu()
+              alert('Patient Login and Registration will be added soon.')
+            }}
+            className="w-full mt-3 bg-teal-700 text-white py-3 rounded-lg font-semibold"
+          >
             Get Started
           </button>
         </div>

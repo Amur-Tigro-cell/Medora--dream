@@ -9,6 +9,7 @@ import BloodDonation from './components/BloodDonation'
 import Footer from './components/Footer'
 
 import Register from './pages/Register'
+import Login from './pages/Login'
 
 function Home() {
   return (
@@ -30,6 +31,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
     </BrowserRouter>
   )

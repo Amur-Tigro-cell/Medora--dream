@@ -1,6 +1,51 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { HeartPulse, Mail, LockKeyhole } from 'lucide-react'
 
 function Login() {
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  })
+
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+
+    setError('')
+    setSuccess('')
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    if (!formData.email.trim() || !formData.password.trim()) {
+      setError('Please fill in all fields.')
+      return
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    if (!emailRegex.test(formData.email)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+
+    if (formData.password.length < 8) {
+      setError('Password must be at least 8 characters long.')
+      return
+    }
+
+    setSuccess('Form validation successful! Backend login will be added later.')
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
@@ -19,7 +64,7 @@ function Login() {
           </p>
         </div>
 
-        <form className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">
               Email Address
@@ -30,8 +75,10 @@ function Login() {
 
               <input
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
                 placeholder="Enter your email"
-                required
                 className="w-full p-3 outline-none"
               />
             </div>
@@ -47,8 +94,10 @@ function Login() {
 
               <input
                 type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
                 placeholder="Enter your password"
-                required
                 className="w-full p-3 outline-none"
               />
             </div>
@@ -60,10 +109,22 @@ function Login() {
               Remember Me
             </label>
 
-            <a href="#" className="font-medium text-teal-700 hover:underline">
-              Forgot Password?
-            </a>
+            <span className="font-medium text-slate-400">
+              Forgot Password? (Coming soon)
+            </span>
           </div>
+
+          {error && (
+            <p className="text-sm text-red-600" role="alert">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="text-sm text-green-700" role="status">
+              {success}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -75,9 +136,9 @@ function Login() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Don't have an account?{' '}
-          <a href="/register" className="font-semibold text-teal-700 hover:underline">
+          <Link to="/register" className="font-semibold text-teal-700 hover:underline">
             Create Account
-          </a>
+          </Link>
         </p>
 
       </div>

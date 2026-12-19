@@ -1,6 +1,60 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { HeartPulse, User, Mail, Phone, LockKeyhole } from 'lucide-react'
 
 function Register() {
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  })
+
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+
+  const handleChange = (e) => {
+    const { name, value } = e.target
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    })
+
+    setError('')
+    setSuccess('')
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    const { fullName, email, phone, password, confirmPassword } = formData
+
+    if (!fullName.trim() || !email.trim() || !phone.trim() || !password || !confirmPassword) {
+      setError('Please fill in all fields.')
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+
+    setError('')
+    setSuccess('Form validation successful! Backend registration will be added later.')
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg rounded-2xl bg-white p-8 shadow-lg">
@@ -19,7 +73,7 @@ function Register() {
           </p>
         </div>
 
-        <form className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">
               Full Name
@@ -28,6 +82,9 @@ function Register() {
               <User size={18} className="text-slate-400" />
               <input
                 type="text"
+                name="fullName"
+                value={formData.fullName}
+                onChange={handleChange}
                 placeholder="Enter your full name"
                 required
                 className="w-full p-3 outline-none"
@@ -43,6 +100,9 @@ function Register() {
               <Mail size={18} className="text-slate-400" />
               <input
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
                 placeholder="Enter your email"
                 required
                 className="w-full p-3 outline-none"
@@ -58,6 +118,9 @@ function Register() {
               <Phone size={18} className="text-slate-400" />
               <input
                 type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
                 placeholder="Enter your phone number"
                 required
                 className="w-full p-3 outline-none"
@@ -73,6 +136,9 @@ function Register() {
               <LockKeyhole size={18} className="text-slate-400" />
               <input
                 type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
                 placeholder="Create a password"
                 required
                 minLength={8}
@@ -89,6 +155,9 @@ function Register() {
               <LockKeyhole size={18} className="text-slate-400" />
               <input
                 type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
                 placeholder="Confirm your password"
                 required
                 minLength={8}
@@ -96,6 +165,18 @@ function Register() {
               />
             </div>
           </div>
+
+          {error && (
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+              {success}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -107,9 +188,9 @@ function Register() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Already have an account?{' '}
-          <a href="/login" className="font-semibold text-teal-700">
+          <Link to="/login" className="font-semibold text-teal-700">
             Login
-          </a>
+          </Link>
         </p>
 
       </div>

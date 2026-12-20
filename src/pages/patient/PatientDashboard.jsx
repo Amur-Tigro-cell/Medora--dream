@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   HeartPulse,
   LayoutDashboard,
@@ -13,6 +14,8 @@ import {
   Mail,
   Phone,
   MapPin,
+  Plus,
+  ClipboardList,
 } from 'lucide-react'
 
 function PatientDashboard() {
@@ -24,7 +27,6 @@ function PatientDashboard() {
     { label: 'Settings', icon: Settings, href: '#settings' },
   ]
 
-  // Patient profile information
   const [profile, setProfile] = useState({
     fullName: 'Demo Patient',
     email: 'demo@example.com',
@@ -32,17 +34,44 @@ function PatientDashboard() {
     address: 'Demo Address, Bangladesh',
   })
 
-  // Edit form information
   const [editData, setEditData] = useState(profile)
   const [isEditing, setIsEditing] = useState(false)
 
-  // Open edit form
+  // Appointment information
+  const [appointments, setAppointments] = useState([])
+
+  // Load appointments from localStorage
+  useEffect(() => {
+    const loadAppointments = () => {
+      try {
+        const savedAppointments = JSON.parse(
+          localStorage.getItem('medoraAppointments') || '[]'
+        )
+
+        setAppointments(
+          Array.isArray(savedAppointments) ? savedAppointments : []
+        )
+      } catch (error) {
+        console.error('Could not load appointments:', error)
+        setAppointments([])
+      }
+    }
+
+    loadAppointments()
+
+    // Update appointments when returning to this page
+    window.addEventListener('focus', loadAppointments)
+
+    return () => {
+      window.removeEventListener('focus', loadAppointments)
+    }
+  }, [])
+
   const handleEdit = () => {
     setEditData({ ...profile })
     setIsEditing(true)
   }
 
-  // Update form values
   const handleChange = (event) => {
     const { name, value } = event.target
 
@@ -52,15 +81,12 @@ function PatientDashboard() {
     }))
   }
 
-  // Save profile information
   const handleSave = (event) => {
     event.preventDefault()
-
     setProfile({ ...editData })
     setIsEditing(false)
   }
 
-  // Cancel editing
   const handleCancel = () => {
     setEditData({ ...profile })
     setIsEditing(false)
@@ -101,13 +127,13 @@ function PatientDashboard() {
         </nav>
 
         <div className="mt-auto pt-6 border-t border-slate-100">
-          <a
-            href="/login"
+          <Link
+            to="/login"
             className="flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 rounded-lg"
           >
             <LogOut size={20} />
             Logout
-          </a>
+          </Link>
         </div>
 
       </aside>
@@ -121,6 +147,7 @@ function PatientDashboard() {
             <h1 className="text-2xl md:text-3xl font-bold text-slate-900">
               Patient Dashboard
             </h1>
+
             <p className="text-slate-500 mt-1">
               Welcome to your Medora health dashboard.
             </p>
@@ -135,6 +162,7 @@ function PatientDashboard() {
               <p className="font-semibold text-slate-800">
                 {profile.fullName}
               </p>
+
               <p className="text-xs text-slate-500">
                 Patient Account
               </p>
@@ -150,6 +178,7 @@ function PatientDashboard() {
           <h2 className="text-2xl font-bold mb-2">
             Hello, {profile.fullName}!
           </h2>
+
           <p className="text-teal-100">
             Manage your appointments and health information in one place.
           </p>
@@ -163,8 +192,14 @@ function PatientDashboard() {
               <span className="text-slate-500">Appointments</span>
               <CalendarDays className="text-teal-700" />
             </div>
-            <h3 className="text-3xl font-bold text-slate-900">02</h3>
-            <p className="text-sm text-slate-400 mt-1">Demo information</p>
+
+            <h3 className="text-3xl font-bold text-slate-900">
+              {appointments.length.toString().padStart(2, '0')}
+            </h3>
+
+            <p className="text-sm text-slate-400 mt-1">
+              Total booked appointments
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
@@ -172,8 +207,12 @@ function PatientDashboard() {
               <span className="text-slate-500">Medical Records</span>
               <FileText className="text-blue-600" />
             </div>
+
             <h3 className="text-3xl font-bold text-slate-900">03</h3>
-            <p className="text-sm text-slate-400 mt-1">Demo information</p>
+
+            <p className="text-sm text-slate-400 mt-1">
+              Demo information
+            </p>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
@@ -181,8 +220,14 @@ function PatientDashboard() {
               <span className="text-slate-500">Health Overview</span>
               <Activity className="text-green-600" />
             </div>
-            <h3 className="text-2xl font-bold text-slate-900">Available</h3>
-            <p className="text-sm text-slate-400 mt-1">Demo dashboard status</p>
+
+            <h3 className="text-2xl font-bold text-slate-900">
+              Available
+            </h3>
+
+            <p className="text-sm text-slate-400 mt-1">
+              Demo dashboard status
+            </p>
           </div>
 
         </section>
@@ -192,44 +237,122 @@ function PatientDashboard() {
           id="appointments"
           className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 mb-8"
         >
-          <div className="flex items-center justify-between mb-6">
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+
             <h2 className="text-xl font-bold text-slate-900">
               Upcoming Appointments
             </h2>
-            <CalendarDays className="text-teal-700" />
+
+            <Link
+              to="/patient/book-appointment"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-700 text-white rounded-lg hover:bg-teal-800 transition text-sm font-semibold"
+            >
+              <Plus size={18} />
+              Book New Appointment
+            </Link>
+
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-slate-50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center">
-                <Stethoscope className="text-teal-700" />
-              </div>
+          {appointments.length > 0 ? (
 
-              <div>
-                <h3 className="font-semibold text-slate-800">
-                  Demo Doctor
-                </h3>
-                <p className="text-sm text-slate-500">
-                  General Consultation
-                </p>
-              </div>
+            <div className="space-y-4">
+
+              {appointments.map((appointment) => (
+
+                <div
+                  key={appointment.id}
+                  className="p-4 bg-slate-50 rounded-xl border border-slate-100"
+                >
+
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 shrink-0 rounded-full bg-teal-100 flex items-center justify-center">
+                        <Stethoscope className="text-teal-700" />
+                      </div>
+
+                      <div>
+                        <h3 className="font-semibold text-slate-800">
+                          {appointment.doctor}
+                        </h3>
+
+                        <p className="text-sm text-slate-500">
+                          {appointment.specialty}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-slate-600 space-y-1">
+                      <p className="flex items-center gap-2">
+                        <CalendarDays size={16} />
+                        {appointment.date}
+                      </p>
+
+                      <p className="flex items-center gap-2">
+                        <Clock size={16} />
+                        {appointment.time}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold w-fit ${
+                        appointment.status === 'Confirmed'
+                          ? 'bg-green-100 text-green-700'
+                          : appointment.status === 'Cancelled'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-amber-100 text-amber-700'
+                      }`}
+                    >
+                      {appointment.status || 'Pending'}
+                    </span>
+
+                  </div>
+
+                  {appointment.reason && (
+                    <div className="mt-4 pt-3 border-t border-slate-200">
+                      <p className="text-xs text-slate-400 mb-1">
+                        Appointment Reason
+                      </p>
+
+                      <p className="text-sm text-slate-600">
+                        {appointment.reason}
+                      </p>
+                    </div>
+                  )}
+
+                </div>
+
+              ))}
+
             </div>
 
-            <div className="text-sm text-slate-600">
-              <p className="flex items-center gap-2">
-                <CalendarDays size={16} />
-                Demo Date
+          ) : (
+
+            <div className="text-center py-10 bg-slate-50 rounded-xl">
+              <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <ClipboardList size={30} className="text-teal-700" />
+              </div>
+
+              <h3 className="text-lg font-semibold text-slate-800 mb-2">
+                No Appointments Yet
+              </h3>
+
+              <p className="text-sm text-slate-500 mb-5">
+                You have not booked any appointments yet.
               </p>
-              <p className="flex items-center gap-2 mt-1">
-                <Clock size={16} />
-                Demo Time
-              </p>
+
+              <Link
+                to="/patient/book-appointment"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-lg hover:bg-teal-800 transition text-sm font-semibold"
+              >
+                <Plus size={17} />
+                Book Your First Appointment
+              </Link>
             </div>
 
-            <span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold">
-              Pending
-            </span>
-          </div>
+          )}
+
         </section>
 
         {/* Medical Records */}
@@ -254,6 +377,7 @@ function PatientDashboard() {
           id="profile"
           className="bg-white rounded-xl p-6 shadow-sm border border-slate-100 mb-8"
         >
+
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-slate-900">
               Patient Profile
@@ -271,12 +395,14 @@ function PatientDashboard() {
           </div>
 
           {isEditing ? (
+
             <form onSubmit={handleSave} className="space-y-5">
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Full Name
                 </label>
+
                 <input
                   type="text"
                   name="fullName"
@@ -292,6 +418,7 @@ function PatientDashboard() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Email Address
                 </label>
+
                 <input
                   type="email"
                   name="email"
@@ -307,6 +434,7 @@ function PatientDashboard() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Phone Number
                 </label>
+
                 <input
                   type="tel"
                   name="phone"
@@ -322,6 +450,7 @@ function PatientDashboard() {
                 <label className="block text-sm font-medium text-slate-700 mb-2">
                   Address
                 </label>
+
                 <textarea
                   name="address"
                   value={editData.address}
@@ -351,7 +480,9 @@ function PatientDashboard() {
               </div>
 
             </form>
+
           ) : (
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
               <div className="p-4 bg-slate-50 rounded-lg">
@@ -359,6 +490,7 @@ function PatientDashboard() {
                   <UserRound size={18} className="text-teal-700" />
                   <p className="text-sm text-slate-500">Full Name</p>
                 </div>
+
                 <p className="font-semibold text-slate-800">
                   {profile.fullName}
                 </p>
@@ -369,6 +501,7 @@ function PatientDashboard() {
                   <Mail size={18} className="text-teal-700" />
                   <p className="text-sm text-slate-500">Email Address</p>
                 </div>
+
                 <p className="font-semibold text-slate-800">
                   {profile.email}
                 </p>
@@ -379,6 +512,7 @@ function PatientDashboard() {
                   <Phone size={18} className="text-teal-700" />
                   <p className="text-sm text-slate-500">Phone Number</p>
                 </div>
+
                 <p className="font-semibold text-slate-800">
                   {profile.phone}
                 </p>
@@ -389,18 +523,21 @@ function PatientDashboard() {
                   <MapPin size={18} className="text-teal-700" />
                   <p className="text-sm text-slate-500">Address</p>
                 </div>
+
                 <p className="font-semibold text-slate-800">
                   {profile.address}
                 </p>
               </div>
 
             </div>
+
           )}
 
           <p className="text-xs text-slate-400 mt-5">
-            These are sample details. Changes currently remain in this page's
-            temporary state and are not saved to a database.
+            These are sample details. Profile changes currently remain in
+            temporary page state and are not saved to a database.
           </p>
+
         </section>
 
         {/* Settings */}
@@ -410,6 +547,7 @@ function PatientDashboard() {
         >
           <div className="flex items-center gap-3 mb-4">
             <Settings className="text-teal-700" size={22} />
+
             <h2 className="text-xl font-bold text-slate-900">
               Account Settings
             </h2>
